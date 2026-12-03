@@ -1,0 +1,308 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Our advent calendar</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,800&family=Nunito:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --night: #0f1d2e;
+    --night-2: #16283f;
+    --cream: #fbf3e4;
+    --red: #b3262e;
+    --red-dark: #8a1b22;
+    --green: #1f5d45;
+    --gold: #e7b84a;
+    --ink: #2a1f16;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; }
+  body {
+    min-height: 100vh;
+    font-family: Nunito, system-ui, sans-serif;
+    color: var(--cream);
+    background:
+      radial-gradient(ellipse at 50% -10%, #2b4a6e 0%, transparent 60%),
+      linear-gradient(var(--night), var(--night-2));
+    overflow-x: hidden;
+  }
+  #snow { position: fixed; inset: 0; pointer-events: none; z-index: 0; }
+  main { position: relative; z-index: 1; max-width: 960px; margin: 0 auto; padding: 28px 14px 60px; }
+  header { text-align: center; margin-bottom: 24px; }
+  h1 {
+    font-family: Fraunces, Georgia, serif; font-weight: 800;
+    font-size: clamp(2rem, 7vw, 3.4rem); line-height: 1.05; margin: 0 0 8px;
+    color: var(--cream); letter-spacing: -0.01em;
+  }
+  h1 span { color: var(--gold); }
+  header p { margin: 0; opacity: 0.85; font-size: 1.05rem; }
+
+  .grid {
+    display: grid; gap: 10px;
+    grid-template-columns: repeat(4, 1fr);
+    padding: 14px; border-radius: 18px;
+    background: var(--green);
+    box-shadow: 0 0 0 6px var(--red), 0 0 0 9px var(--gold), 0 20px 50px rgba(0,0,0,0.45);
+  }
+  @media (min-width: 640px) { .grid { grid-template-columns: repeat(6, 1fr); gap: 14px; padding: 20px; } }
+
+  .door {
+    position: relative; aspect-ratio: 3 / 4; perspective: 700px;
+    border: 0; padding: 0; background: transparent; cursor: pointer;
+    font: inherit; color: inherit;
+  }
+  .door .behind {
+    position: absolute; inset: 0; border-radius: 10px;
+    background: var(--night); display: grid; place-items: center;
+    font-size: 1.8rem; box-shadow: inset 0 3px 10px rgba(0,0,0,0.6);
+  }
+  .door .front {
+    position: absolute; inset: 0; border-radius: 10px;
+    background: var(--red);
+    background-image: repeating-linear-gradient(135deg, rgba(255,255,255,0.06) 0 8px, transparent 8px 16px);
+    border: 2px solid var(--gold);
+    display: grid; place-items: center;
+    transform-origin: left center;
+    transition: transform 0.7s cubic-bezier(.3,.7,.3,1);
+    backface-visibility: hidden;
+    box-shadow: 0 4px 10px rgba(0,0,0,0.35);
+  }
+  .door .num {
+    font-family: Fraunces, Georgia, serif; font-weight: 800;
+    font-size: clamp(1.4rem, 6vw, 2.2rem); color: var(--cream);
+    text-shadow: 0 2px 0 var(--red-dark);
+  }
+  .door .front::after {
+    content: ""; position: absolute; right: 10%; top: 50%;
+    width: 6px; height: 6px; border-radius: 50%; background: var(--gold);
+  }
+  .door.big .front { background-color: var(--gold); border-color: var(--cream); }
+  .door.big .num { color: var(--red-dark); text-shadow: none; }
+  .door.locked .front { filter: saturate(0.55) brightness(0.8); }
+  .door.locked { cursor: default; }
+  .door.opened .front { transform: rotateY(-105deg); }
+  .door:not(.locked):hover .front { transform: rotateY(-12deg); }
+  .door.opened:hover .front { transform: rotateY(-105deg); }
+  .door:focus-visible { outline: 3px solid var(--gold); outline-offset: 3px; border-radius: 10px; }
+  .door.today .front { animation: glow 2s ease-in-out infinite; }
+  @keyframes glow { 50% { box-shadow: 0 0 18px 4px rgba(231,184,74,0.75); } }
+
+  .toast {
+    position: fixed; left: 50%; bottom: 24px; transform: translate(-50%, 30px);
+    background: var(--cream); color: var(--ink); padding: 12px 18px; border-radius: 999px;
+    font-weight: 700; opacity: 0; transition: 0.3s; z-index: 5; max-width: 90vw; text-align: center;
+  }
+  .toast.show { opacity: 1; transform: translate(-50%, 0); }
+
+  dialog {
+    width: min(720px, 94vw); max-height: 90vh; padding: 0; border: 0; border-radius: 18px;
+    background: var(--cream); color: var(--ink); overflow: hidden;
+  }
+  dialog::backdrop { background: rgba(8,14,24,0.8); }
+  .dlg-head {
+    display: flex; align-items: center; justify-content: space-between; gap: 12px;
+    padding: 14px 18px; background: var(--red); color: var(--cream);
+  }
+  .dlg-head h2 { margin: 0; font-family: Fraunces, Georgia, serif; font-size: 1.5rem; }
+  .close {
+    border: 0; background: rgba(255,255,255,0.18); color: var(--cream);
+    width: 40px; height: 40px; border-radius: 50%; font-size: 1.4rem; cursor: pointer;
+  }
+  .dlg-body { padding: 16px; overflow-y: auto; max-height: calc(90vh - 70px); }
+  .dlg-body img, .dlg-body video {
+    display: block; width: 100%; height: auto; border-radius: 12px; margin: 0 0 14px;
+    background: #ddd;
+  }
+  .message { font-size: 1.1rem; line-height: 1.5; margin: 0 0 14px; white-space: pre-line; }
+  .empty { text-align: center; padding: 30px 10px; font-size: 1.1rem; }
+  .empty .big { font-size: 3rem; display: block; margin-bottom: 8px; }
+
+  footer { text-align: center; margin-top: 28px; opacity: 0.6; font-size: 0.9rem; }
+
+  @media (prefers-reduced-motion: reduce) {
+    .door .front { transition: none; }
+    .door.today .front { animation: none; box-shadow: 0 0 0 3px var(--cream); }
+    #snow { display: none; }
+  }
+</style>
+</head>
+<body>
+<canvas id="snow" aria-hidden="true"></canvas>
+<main>
+  <header>
+    <h1>Our advent <span>calendar</span></h1>
+    <p>A new door every day until Christmas. See what the kids and the elves have been up to.</p>
+  </header>
+  <div class="grid" id="grid"></div>
+  <footer>Made with love for the family</footer>
+</main>
+
+<dialog id="dlg" aria-labelledby="dlg-title">
+  <div class="dlg-head">
+    <h2 id="dlg-title"></h2>
+    <button class="close" id="close" aria-label="Close">&times;</button>
+  </div>
+  <div class="dlg-body" id="dlg-body"></div>
+</dialog>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+const YEAR = 2026;
+const ORDER = [7,15,3,21,11,1,18,9,24,5,13,20,2,16,10,22,6,14,4,19,12,8,23,17];
+const IMG = /\.(jpe?g|png|gif|webp|heic|avif)$/i;
+const VID = /\.(mp4|mov|m4v|webm)$/i;
+
+// Today's date in the UK, whatever the viewer's timezone.
+function ukToday() {
+  const parts = new Intl.DateTimeFormat('en-GB', {
+    timeZone: 'Europe/London', year: 'numeric', month: 'numeric', day: 'numeric'
+  }).formatToParts(new Date());
+  const get = t => +parts.find(p => p.type === t).value;
+  return { y: get('year'), m: get('month'), d: get('day') };
+}
+function isOpen(day) {
+  const t = ukToday();
+  if (t.y > YEAR) return true;
+  if (t.y < YEAR || t.m < 12) return false;
+  return t.d >= day;
+}
+function isToday(day) {
+  const t = ukToday();
+  return t.y === YEAR && t.m === 12 && t.d === day;
+}
+
+const opened = new Set(JSON.parse(localStorage.getItem('advent-opened-' + YEAR) || '[]'));
+function remember(day) {
+  opened.add(day);
+  localStorage.setItem('advent-opened-' + YEAR, JSON.stringify([...opened]));
+}
+
+let manifest = null;
+async function loadManifest() {
+  if (manifest) return manifest;
+  try {
+    const res = await fetch('manifest.json?t=' + Date.now(), { cache: 'no-store' });
+    const files = await res.json();
+    manifest = {};
+    for (const path of files) {
+      const m = path.match(/^\/?days\/(\d{1,2})\/(.+)$/);
+      if (!m) continue;
+      const day = +m[1];
+      (manifest[day] ||= []).push(path.replace(/^\//, ''));
+    }
+    for (const k in manifest) manifest[k].sort((a, b) => a.localeCompare(b, undefined, { numeric: true }));
+  } catch (e) {
+    manifest = {};
+  }
+  return manifest;
+}
+
+const grid = document.getElementById('grid');
+for (const day of ORDER) {
+  const b = document.createElement('button');
+  b.className = 'door' + (day === 24 ? ' big' : '');
+  b.dataset.day = day;
+  b.setAttribute('aria-label', 'Door ' + day);
+  b.innerHTML = `<span class="behind">${day === 24 ? '🎄' : '⭐'}</span><span class="front"><span class="num">${day}</span></span>`;
+  if (!isOpen(day)) b.classList.add('locked');
+  if (isToday(day)) b.classList.add('today');
+  if (opened.has(day) && isOpen(day)) b.classList.add('opened');
+  b.addEventListener('click', () => openDoor(day, b));
+  grid.appendChild(b);
+}
+
+let toastTimer;
+function toast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => t.classList.remove('show'), 2600);
+}
+
+const dlg = document.getElementById('dlg');
+const body = document.getElementById('dlg-body');
+document.getElementById('close').onclick = () => dlg.close();
+dlg.addEventListener('click', e => { if (e.target === dlg) dlg.close(); });
+dlg.addEventListener('close', () => body.querySelectorAll('video').forEach(v => v.pause()));
+
+async function openDoor(day, el) {
+  if (!isOpen(day)) {
+    toast(`No peeking! Door ${day} opens on ${day} December.`);
+    return;
+  }
+  const first = !el.classList.contains('opened');
+  el.classList.add('opened');
+  el.classList.remove('today');
+  remember(day);
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const [files] = await Promise.all([
+    loadManifest().then(m => m[day] || []),
+    new Promise(r => setTimeout(r, first && !reduce ? 650 : 0))
+  ]);
+  await show(day, files);
+}
+
+async function show(day, files) {
+  document.getElementById('dlg-title').textContent = `${day} December`;
+  body.innerHTML = '';
+  const note = files.find(f => /\/message\.txt$/i.test(f));
+  if (note) {
+    try {
+      const txt = await (await fetch(encodeURI(note) + '?t=' + Date.now())).text();
+      const p = document.createElement('p');
+      p.className = 'message';
+      p.textContent = txt.trim();
+      body.appendChild(p);
+    } catch (e) {}
+  }
+  const media = files.filter(f => IMG.test(f) || VID.test(f));
+  for (const f of media) {
+    const src = encodeURI(f);
+    if (VID.test(f)) {
+      const v = document.createElement('video');
+      v.src = src; v.controls = true; v.playsInline = true; v.preload = 'metadata';
+      body.appendChild(v);
+    } else {
+      const i = document.createElement('img');
+      i.src = src; i.loading = 'lazy'; i.alt = `Photo from ${day} December`;
+      body.appendChild(i);
+    }
+  }
+  if (!media.length && !note) {
+    body.innerHTML = `<div class="empty"><span class="big">🧝</span>The elves haven't delivered this one yet.<br>Check back a bit later!</div>`;
+  }
+  dlg.showModal();
+}
+
+// Gentle snow
+(function snow() {
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const c = document.getElementById('snow'), x = c.getContext('2d');
+  let w, h, flakes;
+  function size() {
+    w = c.width = innerWidth; h = c.height = innerHeight;
+    flakes = Array.from({ length: Math.round(w / 12) }, () => ({
+      x: Math.random() * w, y: Math.random() * h,
+      r: Math.random() * 2 + 0.6, s: Math.random() * 0.6 + 0.25, d: Math.random() * 6.28
+    }));
+  }
+  size(); addEventListener('resize', size);
+  (function tick() {
+    x.clearRect(0, 0, w, h);
+    x.fillStyle = 'rgba(255,255,255,0.8)';
+    for (const f of flakes) {
+      f.y += f.s; f.d += 0.01; f.x += Math.sin(f.d) * 0.3;
+      if (f.y > h) { f.y = -4; f.x = Math.random() * w; }
+      x.beginPath(); x.arc(f.x, f.y, f.r, 0, 6.28); x.fill();
+    }
+    requestAnimationFrame(tick);
+  })();
+})();
+</script>
+</body>
+</html>
