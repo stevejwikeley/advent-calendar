@@ -1,4 +1,4 @@
-# Our advent calendar
+# Caspian and Risu's advent calendar
 
 Live site: https://stevejwikeley.github.io/advent-calendar/
 

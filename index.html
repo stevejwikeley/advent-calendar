@@ -4,142 +4,259 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
-<title>Our advent calendar</title>
+<title>Caspian and Risu's advent calendar</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎁</text></svg>">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,800&family=Nunito:wght@400;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Nunito:wght@400;700;800&display=swap" rel="stylesheet">
 <style>
   :root {
-    --night: #0f1d2e;
-    --night-2: #16283f;
-    --cream: #fbf3e4;
-    --red: #b3262e;
-    --red-dark: #8a1b22;
-    --green: #1f5d45;
-    --gold: #e7b84a;
+    --night: #13203a;
+    --night-2: #1d3157;
+    --snow: #fffaf2;
     --ink: #2a1f16;
+    --red: #e23b3b;
+    --green: #22a06b;
+    --gold: #ffc23d;
+    --blue: #3b8fe2;
+    --pink: #ff6fa8;
+    --purple: #8a5cf0;
+    --teal: #1fb8b0;
+    --orange: #ff8a3d;
   }
   * { box-sizing: border-box; }
   html, body { margin: 0; }
   body {
     min-height: 100vh;
     font-family: Nunito, system-ui, sans-serif;
-    color: var(--cream);
+    color: var(--snow);
     background:
-      radial-gradient(ellipse at 50% -10%, #2b4a6e 0%, transparent 60%),
-      linear-gradient(var(--night), var(--night-2));
+      radial-gradient(circle at 85% 8%, rgba(255,250,220,0.95) 0 34px, rgba(255,250,220,0.18) 36px, transparent 90px),
+      radial-gradient(ellipse at 50% -10%, #34558a 0%, transparent 60%),
+      linear-gradient(var(--night), var(--night-2) 70%, #2a4372);
     overflow-x: hidden;
   }
-  #snow { position: fixed; inset: 0; pointer-events: none; z-index: 0; }
-  main { position: relative; z-index: 1; max-width: 960px; margin: 0 auto; padding: 28px 14px 60px; }
-  header { text-align: center; margin-bottom: 24px; }
+  #snow, #fx { position: fixed; inset: 0; pointer-events: none; }
+  #snow { z-index: 0; }
+  #fx { z-index: 4; }
+
+  /* Fairy lights */
+  .lights {
+    position: relative; z-index: 2; height: 46px; margin: 0 -10px;
+    display: flex; justify-content: space-around; align-items: flex-start;
+    background: radial-gradient(ellipse 60% 26px at 50% 0, transparent 96%, #20331f 97% 100%, transparent 101%) 0 0 / 120px 30px repeat-x;
+    overflow: hidden;
+  }
+  .bulb {
+    width: 12px; height: 20px; margin-top: 14px; border-radius: 50% 50% 50% 50% / 60% 60% 40% 40%;
+    background: var(--c); box-shadow: 0 0 12px 3px var(--c);
+    position: relative; animation: twinkle 1.6s ease-in-out infinite; animation-delay: var(--d);
+  }
+  .bulb::before {
+    content: ""; position: absolute; left: 3px; top: -5px; width: 6px; height: 6px; border-radius: 2px; background: #3a4a3a;
+  }
+  .bulb:nth-child(even) { margin-top: 22px; }
+  @keyframes twinkle { 50% { opacity: 0.35; box-shadow: 0 0 2px 0 var(--c); } }
+
+  main { position: relative; z-index: 1; max-width: 980px; margin: 0 auto; padding: 6px 14px 0; }
+  header { text-align: center; margin-bottom: 26px; }
   h1 {
-    font-family: Fraunces, Georgia, serif; font-weight: 800;
-    font-size: clamp(2rem, 7vw, 3.4rem); line-height: 1.05; margin: 0 0 8px;
-    color: var(--cream); letter-spacing: -0.01em;
+    font-family: "Baloo 2", system-ui, sans-serif; font-weight: 800;
+    font-size: clamp(2.3rem, 9vw, 4.2rem); line-height: 1; margin: 0 0 10px;
+    letter-spacing: -0.01em;
   }
-  h1 span { color: var(--gold); }
-  header p { margin: 0; opacity: 0.85; font-size: 1.05rem; }
-
-  .grid {
-    display: grid; gap: 10px;
-    grid-template-columns: repeat(4, 1fr);
-    padding: 14px; border-radius: 18px;
-    background: var(--green);
-    box-shadow: 0 0 0 6px var(--red), 0 0 0 9px var(--gold), 0 20px 50px rgba(0,0,0,0.45);
+  h1 .w { display: inline-block; }
+  h1 .l { display: inline-block; animation: bob 2.4s ease-in-out infinite; animation-delay: calc(var(--i) * 0.08s); }
+  @keyframes bob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-6px); } }
+  header p {
+    display: inline-block; margin: 0; padding: 6px 16px; border-radius: 999px;
+    background: rgba(255,255,255,0.12); font-size: 1.02rem; font-weight: 700;
   }
-  @media (min-width: 640px) { .grid { grid-template-columns: repeat(6, 1fr); gap: 14px; padding: 20px; } }
 
+  /* The calendar board */
+  .board {
+    position: relative; padding: 18px 14px; border-radius: 26px;
+    background: #f2e6d0;
+    background-image:
+      radial-gradient(circle, rgba(226,59,59,0.13) 2px, transparent 2.5px),
+      radial-gradient(circle, rgba(34,160,107,0.13) 2px, transparent 2.5px);
+    background-size: 26px 26px; background-position: 0 0, 13px 13px;
+    box-shadow: 0 0 0 7px var(--red), 0 0 0 14px var(--snow), 0 0 0 17px var(--red), 0 24px 60px rgba(0,0,0,0.5);
+  }
+  .board::before, .board::after {
+    content: "🎄"; position: absolute; top: -34px; font-size: 44px;
+    filter: drop-shadow(0 4px 4px rgba(0,0,0,0.35));
+  }
+  .board::before { left: -10px; transform: rotate(-12deg); }
+  .board::after { content: "⛄"; right: -10px; transform: rotate(10deg); }
+  .grid { display: grid; gap: 12px; grid-template-columns: repeat(4, 1fr); }
+  @media (min-width: 640px) { .board { padding: 26px 24px; } .grid { grid-template-columns: repeat(6, 1fr); gap: 18px; } }
+
+  /* Doors are wrapped presents */
   .door {
-    position: relative; aspect-ratio: 3 / 4; perspective: 700px;
+    position: relative; aspect-ratio: 1 / 1.12; perspective: 700px;
     border: 0; padding: 0; background: transparent; cursor: pointer;
-    font: inherit; color: inherit;
+    font: inherit; color: inherit; transform: rotate(var(--tilt));
+    transition: transform 0.25s;
   }
   .door .behind {
-    position: absolute; inset: 0; border-radius: 10px;
-    background: var(--night); display: grid; place-items: center;
-    font-size: 1.8rem; box-shadow: inset 0 3px 10px rgba(0,0,0,0.6);
+    position: absolute; inset: 0; border-radius: 12px;
+    background: radial-gradient(circle at 50% 40%, #fff7e6, #f0d9ad);
+    display: grid; place-items: center;
+    font-size: clamp(1.8rem, 8vw, 2.6rem);
+    box-shadow: inset 0 4px 12px rgba(0,0,0,0.25);
   }
   .door .front {
-    position: absolute; inset: 0; border-radius: 10px;
-    background: var(--red);
-    background-image: repeating-linear-gradient(135deg, rgba(255,255,255,0.06) 0 8px, transparent 8px 16px);
-    border: 2px solid var(--gold);
+    position: absolute; inset: 0; border-radius: 12px;
+    background-color: var(--c);
     display: grid; place-items: center;
     transform-origin: left center;
-    transition: transform 0.7s cubic-bezier(.3,.7,.3,1);
+    transition: transform 0.75s cubic-bezier(.34,1.4,.5,1);
     backface-visibility: hidden;
-    box-shadow: 0 4px 10px rgba(0,0,0,0.35);
+    box-shadow: 0 5px 0 rgba(0,0,0,0.18), 0 8px 14px rgba(0,0,0,0.25);
+    overflow: hidden;
+  }
+  .p0 .front { background-image: repeating-linear-gradient(45deg, rgba(255,255,255,0.22) 0 7px, transparent 7px 16px); }
+  .p1 .front { background-image: radial-gradient(circle, rgba(255,255,255,0.4) 3px, transparent 3.5px); background-size: 15px 15px; }
+  .p2 .front { background-image: conic-gradient(rgba(255,255,255,0.16) 25%, transparent 0 50%, rgba(255,255,255,0.16) 0 75%, transparent 0); background-size: 18px 18px; }
+  .p3 .front { background-image: repeating-linear-gradient(90deg, rgba(255,255,255,0.25) 0 5px, transparent 5px 14px); }
+  /* Ribbon */
+  .front::before, .front::after { content: ""; position: absolute; background: var(--r); }
+  .front::before { left: 50%; top: 0; bottom: 0; width: 14%; transform: translateX(-50%); }
+  .front::after { top: 50%; left: 0; right: 0; height: 14%; transform: translateY(-50%); }
+  .door .bow {
+    position: absolute; top: -12px; left: 50%; transform: translateX(-50%);
+    font-size: clamp(1.2rem, 5vw, 1.7rem); z-index: 2; backface-visibility: hidden;
+    transition: opacity 0.2s; filter: drop-shadow(0 2px 2px rgba(0,0,0,0.25));
   }
   .door .num {
-    font-family: Fraunces, Georgia, serif; font-weight: 800;
-    font-size: clamp(1.4rem, 6vw, 2.2rem); color: var(--cream);
-    text-shadow: 0 2px 0 var(--red-dark);
+    position: relative; z-index: 1;
+    width: 58%; aspect-ratio: 1; border-radius: 50%;
+    display: grid; place-items: center;
+    background: var(--snow); color: var(--ink);
+    font-family: "Baloo 2", system-ui, sans-serif; font-weight: 800;
+    font-size: clamp(1.25rem, 5.6vw, 2rem); line-height: 1;
+    box-shadow: 0 3px 0 rgba(0,0,0,0.2);
   }
-  .door .front::after {
-    content: ""; position: absolute; right: 10%; top: 50%;
-    width: 6px; height: 6px; border-radius: 50%; background: var(--gold);
+  .door.big .num { background: var(--gold); }
+
+  .door:not(.locked):not(.opened):hover { transform: rotate(var(--tilt)) scale(1.06); }
+  .door:not(.locked):not(.opened):hover .front { animation: wiggle 0.45s ease-in-out; }
+  @keyframes wiggle { 25% { transform: rotate(-4deg); } 75% { transform: rotate(4deg); } }
+  .door.locked .front { filter: saturate(0.65); }
+  .door.locked .num { opacity: 0.85; }
+  .door.opened .front { transform: rotateY(-112deg); }
+  .door.opened .bow { opacity: 0; }
+  .door:focus-visible { outline: 4px solid var(--gold); outline-offset: 4px; border-radius: 12px; }
+  .door.shake { animation: shake 0.45s; }
+  @keyframes shake { 20%, 60% { transform: translateX(-6px) rotate(var(--tilt)); } 40%, 80% { transform: translateX(6px) rotate(var(--tilt)); } }
+
+  .door.today { z-index: 2; }
+  .door.today .front { animation: hop 1.6s ease-in-out infinite; box-shadow: 0 0 0 4px var(--gold), 0 0 22px 6px rgba(255,194,61,0.8); }
+  .door.today::after {
+    content: "Today!"; position: absolute; bottom: -12px; left: 50%; transform: translateX(-50%) rotate(-4deg);
+    background: var(--gold); color: var(--ink); font-weight: 800; font-size: 0.78rem;
+    padding: 2px 9px; border-radius: 999px; z-index: 3; white-space: nowrap;
+    box-shadow: 0 2px 0 rgba(0,0,0,0.25);
   }
-  .door.big .front { background-color: var(--gold); border-color: var(--cream); }
-  .door.big .num { color: var(--red-dark); text-shadow: none; }
-  .door.locked .front { filter: saturate(0.55) brightness(0.8); }
-  .door.locked { cursor: default; }
-  .door.opened .front { transform: rotateY(-105deg); }
-  .door:not(.locked):hover .front { transform: rotateY(-12deg); }
-  .door.opened:hover .front { transform: rotateY(-105deg); }
-  .door:focus-visible { outline: 3px solid var(--gold); outline-offset: 3px; border-radius: 10px; }
-  .door.today .front { animation: glow 2s ease-in-out infinite; }
-  @keyframes glow { 50% { box-shadow: 0 0 18px 4px rgba(231,184,74,0.75); } }
+  .door.today.opened::after { display: none; }
+  @keyframes hop { 0%, 100% { transform: translateY(0); } 40% { transform: translateY(-7px); } 55% { transform: translateY(0); } }
+
+  /* Confetti */
+  .bit {
+    position: fixed; z-index: 6; width: 9px; height: 14px; border-radius: 2px; pointer-events: none;
+    background: var(--c); animation: pop 1.1s cubic-bezier(.2,.6,.4,1) forwards;
+  }
+  .bit.round { width: 10px; height: 10px; border-radius: 50%; }
+  @keyframes pop {
+    to { transform: translate(var(--x), var(--y)) rotate(var(--rot)); opacity: 0; }
+  }
 
   .toast {
     position: fixed; left: 50%; bottom: 24px; transform: translate(-50%, 30px);
-    background: var(--cream); color: var(--ink); padding: 12px 18px; border-radius: 999px;
-    font-weight: 700; opacity: 0; transition: 0.3s; z-index: 5; max-width: 90vw; text-align: center;
+    background: var(--snow); color: var(--ink); padding: 12px 20px; border-radius: 999px;
+    font-weight: 800; opacity: 0; transition: 0.3s; z-index: 7; max-width: 92vw; text-align: center;
+    box-shadow: 0 6px 0 rgba(0,0,0,0.2);
   }
   .toast.show { opacity: 1; transform: translate(-50%, 0); }
 
+  /* Day pop-up */
   dialog {
-    width: min(720px, 94vw); max-height: 90vh; padding: 0; border: 0; border-radius: 18px;
-    background: var(--cream); color: var(--ink); overflow: hidden;
+    width: min(740px, 94vw); max-height: 90vh; padding: 0; border: 0; border-radius: 22px;
+    background: #fff7e6; color: var(--ink); overflow: hidden;
+    box-shadow: 0 30px 80px rgba(0,0,0,0.5);
   }
-  dialog::backdrop { background: rgba(8,14,24,0.8); }
+  dialog[open] { animation: zoomIn 0.35s cubic-bezier(.34,1.5,.5,1); }
+  @keyframes zoomIn { from { transform: scale(0.7); opacity: 0; } }
+  dialog::backdrop { background: rgba(10,16,32,0.78); }
   .dlg-head {
-    display: flex; align-items: center; justify-content: space-between; gap: 12px;
-    padding: 14px 18px; background: var(--red); color: var(--cream);
+    position: relative; display: flex; align-items: center; justify-content: space-between; gap: 12px;
+    padding: 20px 18px 14px; background: var(--green); color: var(--snow);
   }
-  .dlg-head h2 { margin: 0; font-family: Fraunces, Georgia, serif; font-size: 1.5rem; }
+  .dlg-head::before {
+    content: ""; position: absolute; left: 0; right: 0; top: 0; height: 8px;
+    background: repeating-linear-gradient(-45deg, var(--red) 0 10px, var(--snow) 10px 20px);
+  }
+  .dlg-head h2 { margin: 0; font-family: "Baloo 2", system-ui, sans-serif; font-weight: 800; font-size: 1.7rem; line-height: 1.1; }
+  .dlg-head h2 .e { margin-right: 6px; }
   .close {
-    border: 0; background: rgba(255,255,255,0.18); color: var(--cream);
-    width: 40px; height: 40px; border-radius: 50%; font-size: 1.4rem; cursor: pointer;
+    flex: none; border: 0; background: var(--snow); color: var(--green);
+    width: 42px; height: 42px; border-radius: 50%; font-size: 1.6rem; font-weight: 800; cursor: pointer; line-height: 1;
   }
-  .dlg-body { padding: 16px; overflow-y: auto; max-height: calc(90vh - 70px); }
-  .dlg-body img, .dlg-body video {
-    display: block; width: 100%; height: auto; border-radius: 12px; margin: 0 0 14px;
-    background: #ddd;
+  .dlg-body { padding: 20px 18px 8px; overflow-y: auto; max-height: calc(90vh - 80px); }
+  .snap {
+    margin: 0 auto 22px; padding: 10px 10px 12px; background: #fff; border-radius: 6px;
+    box-shadow: 0 8px 20px rgba(0,0,0,0.18); transform: rotate(var(--tilt));
+    max-width: 560px;
   }
-  .message { font-size: 1.1rem; line-height: 1.5; margin: 0 0 14px; white-space: pre-line; }
-  .empty { text-align: center; padding: 30px 10px; font-size: 1.1rem; }
-  .empty .big { font-size: 3rem; display: block; margin-bottom: 8px; }
+  .snap img, .snap video { display: block; width: 100%; height: auto; border-radius: 3px; background: #eee; }
+  .message {
+    position: relative; font-size: 1.12rem; line-height: 1.5; margin: 0 auto 22px; max-width: 560px;
+    padding: 14px 16px 14px 52px; background: #fff; border-radius: 16px; white-space: pre-line;
+    border: 3px dashed var(--red);
+  }
+  .message::before { content: "🧝"; position: absolute; left: 12px; top: 10px; font-size: 1.7rem; }
+  .empty { text-align: center; padding: 26px 10px 30px; font-size: 1.15rem; font-weight: 700; }
+  .empty .big { font-size: 3.6rem; display: block; margin-bottom: 8px; animation: bob 1.8s ease-in-out infinite; }
 
-  footer { text-align: center; margin-top: 28px; opacity: 0.6; font-size: 0.9rem; }
+  /* Snowy ground */
+  .ground { position: relative; z-index: 1; margin-top: 50px; height: 120px; }
+  .ground svg { position: absolute; bottom: 0; left: 0; width: 100%; height: 100%; }
+  .ground .scene {
+    position: absolute; left: 0; right: 0; bottom: 34px; display: flex; justify-content: center; gap: 8vw;
+    font-size: 2.4rem; filter: drop-shadow(0 4px 3px rgba(0,0,0,0.2));
+  }
+  .ground .scene span:nth-child(2) { font-size: 3rem; }
+  footer {
+    position: absolute; bottom: 8px; left: 0; right: 0; text-align: center;
+    color: #6b7a99; font-weight: 800; font-size: 0.9rem;
+  }
 
   @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation: none !important; }
     .door .front { transition: none; }
-    .door.today .front { animation: none; box-shadow: 0 0 0 3px var(--cream); }
     #snow { display: none; }
   }
 </style>
 </head>
 <body>
 <canvas id="snow" aria-hidden="true"></canvas>
+<div class="lights" id="lights" aria-hidden="true"></div>
 <main>
   <header>
-    <h1>Our advent <span>calendar</span></h1>
-    <p>A new door every day until Christmas. See what the kids and the elves have been up to.</p>
+    <h1 id="title" aria-label="Caspian and Risu's advent calendar">Caspian and Risu's advent calendar</h1>
+    <p>A new present to open every day until Christmas 🎅</p>
   </header>
-  <div class="grid" id="grid"></div>
-  <footer>Made with love for the family</footer>
+  <div class="board"><div class="grid" id="grid"></div></div>
 </main>
+<div class="ground" aria-hidden="true">
+  <svg viewBox="0 0 1200 120" preserveAspectRatio="none">
+    <path d="M0 60 Q150 10 320 50 T650 40 T980 55 T1200 35 V120 H0Z" fill="#dfe9f7"/>
+    <path d="M0 85 Q200 45 420 80 T820 70 T1200 75 V120 H0Z" fill="#fff"/>
+  </svg>
+  <div class="scene"><span>🎄</span><span>⛄</span><span>🦌</span><span>🎄</span></div>
+  <footer>Made with love for the family</footer>
+</div>
 
 <dialog id="dlg" aria-labelledby="dlg-title">
   <div class="dlg-head">
@@ -153,8 +270,37 @@
 <script>
 const YEAR = 2026;
 const ORDER = [7,15,3,21,11,1,18,9,24,5,13,20,2,16,10,22,6,14,4,19,12,8,23,17];
+const TREATS = ['','🎅','🦌','⛄','🍪','🎁','🧦','🔔','🕯️','🍬','🧸','❄️','🎶','🌟','🥕','🍫','🛷','🧤','🎀','🥧','🐧','🦉','🍊','🧝','🎄'];
+const PAPER = ['--red','--green','--blue','--purple','--pink','--teal','--orange','--gold'];
+const RIBBON = { '--red':'#ffd55c', '--green':'#ff5a5a', '--blue':'#fff2c4', '--purple':'#ffd55c', '--pink':'#fff', '--teal':'#ff5a5a', '--orange':'#fff', '--gold':'#e23b3b' };
 const IMG = /\.(jpe?g|png|gif|webp|heic|avif)$/i;
 const VID = /\.(mp4|mov|m4v|webm)$/i;
+const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+// Bouncy title letters
+(function () {
+  const h = document.getElementById('title');
+  const colours = ['#ff6b6b','#ffc23d','#5fd39a','#6fb4ff','#ff8fc0','#c3a2ff'];
+  let i = 0;
+  h.innerHTML = h.textContent.split(' ').map(word =>
+    '<span class="w" aria-hidden="true">' + [...word].map(ch =>
+      `<span class="l" style="--i:${i};color:${colours[i++ % colours.length]}">${ch}</span>`).join('') + '</span>'
+  ).join(' ');
+})();
+
+// Fairy lights
+(function () {
+  const el = document.getElementById('lights');
+  const c = ['#ff5a5a','#ffd55c','#5fd39a','#6fb4ff','#ff8fc0'];
+  const n = Math.max(10, Math.round(innerWidth / 44));
+  for (let i = 0; i < n; i++) {
+    const b = document.createElement('span');
+    b.className = 'bulb';
+    b.style.setProperty('--c', c[i % c.length]);
+    b.style.setProperty('--d', (Math.random() * 1.6).toFixed(2) + 's');
+    el.appendChild(b);
+  }
+})();
 
 // Today's date in the UK, whatever the viewer's timezone.
 function ukToday() {
@@ -191,8 +337,7 @@ async function loadManifest() {
     for (const path of files) {
       const m = path.match(/^\/?days\/(\d{1,2})\/(.+)$/);
       if (!m) continue;
-      const day = +m[1];
-      (manifest[day] ||= []).push(path.replace(/^\//, ''));
+      (manifest[+m[1]] ||= []).push(path.replace(/^\//, ''));
     }
     for (const k in manifest) manifest[k].sort((a, b) => a.localeCompare(b, undefined, { numeric: true }));
   } catch (e) {
@@ -202,18 +347,22 @@ async function loadManifest() {
 }
 
 const grid = document.getElementById('grid');
-for (const day of ORDER) {
+ORDER.forEach((day, idx) => {
   const b = document.createElement('button');
-  b.className = 'door' + (day === 24 ? ' big' : '');
+  const paper = day === 24 ? '--red' : PAPER[(idx * 3) % PAPER.length];
+  b.className = `door p${idx % 4}` + (day === 24 ? ' big' : '');
   b.dataset.day = day;
   b.setAttribute('aria-label', 'Door ' + day);
-  b.innerHTML = `<span class="behind">${day === 24 ? '🎄' : '⭐'}</span><span class="front"><span class="num">${day}</span></span>`;
+  b.style.setProperty('--c', `var(${paper})`);
+  b.style.setProperty('--r', day === 24 ? '#ffc23d' : RIBBON[paper]);
+  b.style.setProperty('--tilt', (((idx * 37) % 7) - 3) * 0.8 + 'deg');
+  b.innerHTML = `<span class="behind">${TREATS[day]}</span><span class="front"><span class="num">${day}</span></span><span class="bow">🎀</span>`;
   if (!isOpen(day)) b.classList.add('locked');
   if (isToday(day)) b.classList.add('today');
   if (opened.has(day) && isOpen(day)) b.classList.add('opened');
   b.addEventListener('click', () => openDoor(day, b));
   grid.appendChild(b);
-}
+});
 
 let toastTimer;
 function toast(msg) {
@@ -224,6 +373,26 @@ function toast(msg) {
   toastTimer = setTimeout(() => t.classList.remove('show'), 2600);
 }
 
+function confetti(el) {
+  if (reduceMotion) return;
+  const r = el.getBoundingClientRect();
+  const cx = r.left + r.width / 2, cy = r.top + r.height / 2;
+  const colours = ['#ff5a5a','#ffd55c','#5fd39a','#6fb4ff','#ff8fc0','#c3a2ff','#fff'];
+  for (let i = 0; i < 46; i++) {
+    const s = document.createElement('span');
+    s.className = 'bit' + (i % 3 === 0 ? ' round' : '');
+    const a = Math.random() * Math.PI * 2, d = 70 + Math.random() * 150;
+    s.style.left = cx + 'px'; s.style.top = cy + 'px';
+    s.style.setProperty('--c', colours[i % colours.length]);
+    s.style.setProperty('--x', Math.cos(a) * d + 'px');
+    s.style.setProperty('--y', Math.sin(a) * d - 40 + 'px');
+    s.style.setProperty('--rot', (Math.random() * 720 - 360) + 'deg');
+    document.body.appendChild(s);
+    setTimeout(() => s.remove(), 1200);
+  }
+}
+
+const NOT_YET = ['No peeking!', 'Not yet, cheeky!', 'Patience, little elf!', 'Ho ho ho, not so fast!'];
 const dlg = document.getElementById('dlg');
 const body = document.getElementById('dlg-body');
 document.getElementById('close').onclick = () => dlg.close();
@@ -232,23 +401,24 @@ dlg.addEventListener('close', () => body.querySelectorAll('video').forEach(v => 
 
 async function openDoor(day, el) {
   if (!isOpen(day)) {
-    toast(`No peeking! Door ${day} opens on ${day} December.`);
+    el.classList.remove('shake'); void el.offsetWidth; el.classList.add('shake');
+    toast(`${NOT_YET[day % NOT_YET.length]} Door ${day} opens on ${day} December.`);
     return;
   }
   const first = !el.classList.contains('opened');
   el.classList.add('opened');
   el.classList.remove('today');
   remember(day);
-  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (first) confetti(el);
   const [files] = await Promise.all([
     loadManifest().then(m => m[day] || []),
-    new Promise(r => setTimeout(r, first && !reduce ? 650 : 0))
+    new Promise(r => setTimeout(r, first && !reduceMotion ? 800 : 0))
   ]);
   await show(day, files);
 }
 
 async function show(day, files) {
-  document.getElementById('dlg-title').textContent = `${day} December`;
+  document.getElementById('dlg-title').innerHTML = `<span class="e">${TREATS[day]}</span>${day} December`;
   body.innerHTML = '';
   const note = files.find(f => /\/message\.txt$/i.test(f));
   if (note) {
@@ -261,18 +431,22 @@ async function show(day, files) {
     } catch (e) {}
   }
   const media = files.filter(f => IMG.test(f) || VID.test(f));
-  for (const f of media) {
+  media.forEach((f, i) => {
+    const frame = document.createElement('div');
+    frame.className = 'snap';
+    frame.style.setProperty('--tilt', (i % 2 ? 1.2 : -1.2) + 'deg');
     const src = encodeURI(f);
     if (VID.test(f)) {
       const v = document.createElement('video');
       v.src = src; v.controls = true; v.playsInline = true; v.preload = 'metadata';
-      body.appendChild(v);
+      frame.appendChild(v);
     } else {
-      const i = document.createElement('img');
-      i.src = src; i.loading = 'lazy'; i.alt = `Photo from ${day} December`;
-      body.appendChild(i);
+      const img = document.createElement('img');
+      img.src = src; img.loading = 'lazy'; img.alt = `Photo from ${day} December`;
+      frame.appendChild(img);
     }
-  }
+    body.appendChild(frame);
+  });
   if (!media.length && !note) {
     body.innerHTML = `<div class="empty"><span class="big">🧝</span>The elves haven't delivered this one yet.<br>Check back a bit later!</div>`;
   }
@@ -281,22 +455,22 @@ async function show(day, files) {
 
 // Gentle snow
 (function snow() {
-  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  if (reduceMotion) return;
   const c = document.getElementById('snow'), x = c.getContext('2d');
   let w, h, flakes;
   function size() {
     w = c.width = innerWidth; h = c.height = innerHeight;
-    flakes = Array.from({ length: Math.round(w / 12) }, () => ({
+    flakes = Array.from({ length: Math.round(w / 10) }, () => ({
       x: Math.random() * w, y: Math.random() * h,
-      r: Math.random() * 2 + 0.6, s: Math.random() * 0.6 + 0.25, d: Math.random() * 6.28
+      r: Math.random() * 2.4 + 0.8, s: Math.random() * 0.7 + 0.3, d: Math.random() * 6.28
     }));
   }
   size(); addEventListener('resize', size);
   (function tick() {
     x.clearRect(0, 0, w, h);
-    x.fillStyle = 'rgba(255,255,255,0.8)';
+    x.fillStyle = 'rgba(255,255,255,0.85)';
     for (const f of flakes) {
-      f.y += f.s; f.d += 0.01; f.x += Math.sin(f.d) * 0.3;
+      f.y += f.s; f.d += 0.012; f.x += Math.sin(f.d) * 0.35;
       if (f.y > h) { f.y = -4; f.x = Math.random() * w; }
       x.beginPath(); x.arc(f.x, f.y, f.r, 0, 6.28); x.fill();
     }
